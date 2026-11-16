@@ -126,7 +126,8 @@
       "description": "",
       "files": [
         "08 relational algebra.md",
-        "09 query cost estimation.md"
+        "09 query cost estimation.md",
+        "10 indexing.md"
       ]
     }
   }
