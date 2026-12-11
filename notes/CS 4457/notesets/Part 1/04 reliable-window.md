@@ -38,7 +38,7 @@
 |13|{{lost ACK for a frame that came after 10}}|{{ignore}}|
 |16|{{something is really wrong or a wraparound occurred, since we haven't sent out 16 yet.}}|N/A|
 * 
-    * Suppose there is a timeout that will eventually resend frame 13. In which of the following scenarios should that timeout be cancelled? Answer: {{B, D}}
+    * Suppose there is a timeout that will eventually resend frame 13. In which of the following scenarios should that timeout be cancelled? Answer: {{B, C}}
         * A. recieved ACK 12 
         * B. recieved ACK 13
         * C. recieved ACK 14 

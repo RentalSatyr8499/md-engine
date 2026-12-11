@@ -18,6 +18,7 @@
 * The Internet Engineering Task Force (IETF) standardizes internet protocols. Their documents are called RFCs.
 * The OSI model, from highest-level layer to lowest: 
 |name|function|
+|---|---|
 |{{application}}, also called "layer 7"|what requests/etc.|
 |{{presentation}}|format of data|
 |{{session}}|coordinate multiple streams|
@@ -43,6 +44,7 @@
 |S3|{{`N`}}|{{`N`}}|
 |B|{{`Y`}}|{{`Y`}}|
 |C|{{`Y`}}|{{`Y`}}|
+
 ![alt text](image3.png)
 * If each of the users A-D are recieving (potentially different) video and audio from the server in this network, there are {{8}} flow(s), {{9}} node(s), {{1}} router(s), and {{3}} switch(es).
 * "Which idea is most/least consistent with end-to-end principle?" Most consistent: {{B}}, least consistent: {{A}}
