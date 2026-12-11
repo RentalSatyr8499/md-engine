@@ -55,7 +55,13 @@
       "description": "",
       "files": [
         "01 queues.md",
-        "02 routing.md"
+        "02 routing.md",
+        "03 dns.md",
+        "04 sockets.md",
+        "05 http and smtp.md",
+        "06 wireless.md",
+        "07 firewalls and nat.md",
+        "08 encapsulation.md"
       ]
     }
   },
