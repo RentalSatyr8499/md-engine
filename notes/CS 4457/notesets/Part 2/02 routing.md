@@ -20,30 +20,32 @@
 * link-state routing: instead of sharing only neighbor vectors, {{every router learns the complete map of the network}}, and then each router independently computes its own shortest paths with {{Dijkstra's algorithm}}.
     * OSPF: the example link-state protocol. Routers flood {{link-state advertisements (LSAs)}} describing their links; {{sequence numbers}} and a {{max age}} keep LSAs fresh; one {{designated router}} per subnetwork makes the flooding reliable. Every router builds the same {{link-state database}} and runs Dijkstra on it.
     * To scale, OSPF splits the network into {{areas}} connected through a {{backbone (area 0)}}; area border routers exchange {{summaries, which are really just distance vectors}} between areas.
-    * How does the backbone resrtiction prevent loops from occuring? 
-    * What drawbacks can come from just backbones? How do "virtual links" fix it?
-* "Autonomous system" (AS): 
+    * How does the backbone restriction prevent loops from occurring? {{Inter-area summaries are distance vectors, so arbitrary area-to-area paths could count to infinity or loop. Forcing inter-area routing through the backbone, or through only one border router, removes cycles between areas.}}
+    * What drawbacks can come from just backbones? How do "virtual links" fix it? {{The backbone has to stay connected, and an area that loses its backbone link cannot use another area as transit even if a physical path exists. A virtual link tunnels the backbone through another area, treating both ends as backbone routers; its metric is the cost of the path through that area.}}
+* "Autonomous system" (AS): {{one routing domain, usually the networks administered by one organization}}. An AS chooses its own internal routing, should be internally connected, and connects to other ASes through a well-defined route-sharing protocol. One OSPF instance covers {{one AS}}.
+    * ASes get AS numbers assigned by {{IANA and the regional Internet registries}}; numbers were originally 16-bit and are now 32-bit.
 * Relationship types
-    * provider/customer
-    * peer/peer
-* Connecting big networks: 
-* BGP:
-    * What problem it's solving (sharing routes between networks):
-    * Difference between EGBP and IBGP: 
-    * Describe bgp (what info is shared and why?): 
-    * How does BGP avoid the count to inginity problem?
-    * "Multi-exit discriminator": 
-    * How ties are broken between multiple routes: (in order ) most specific, local policy, shortest as path, lw=oer as number, lower MED, best route within current AS
+    * provider/customer: the {{customer pays the provider}}. The provider connects the customer to everywhere it can and advertises the customer's routes onward. The customer does not provide transit paths through its own network.
+    * peer/peer: often {{settlement-free}}, meaning neither side pays. Peers exchange routes to {{each other and each other's customers}}, but not routes to the other peer's providers or other peers, because nobody paid for that transit.
+* Connecting big networks:
+    * Run your own fiber between sites, which needs permitting and construction.
+    * Pay for {{dark fiber}}, meaning unused fiber someone else already ran.
+    * Pay a telecom for a site-to-site connection with guaranteed bandwidth and latency.
+    * Put equipment in a common datacenter and pay the operator for a connection there.
+* BGP (Border Gateway Protocol): the protocol for sharing routes between ASes.
+    * What problem it's solving (sharing routes between networks): {{different organizations do not trust each other like routers inside one AS, do not want to share a full internal map, and only want to carry traffic that business relationships pay for. BGP lets each AS announce selected prefixes and apply local policy.}}
+    * Difference between EBGP and IBGP: {{EBGP runs between routers in different ASes and appends the sender's AS to the AS path. IBGP runs inside one AS to distribute routes learned externally to the AS's other BGP routers; it does not append the AS again.}}
+    * Describe BGP (what info is shared and why?): {{routers keep TCP sessions and incrementally announce or withdraw prefixes instead of resending a whole distance vector. A route includes the IP prefix, AS path, next-hop router, multi-exit discriminator, and internal-only local preference. The prefix says what destination is reachable, the AS path shows whose networks the route crosses, and the attributes let each AS apply policy.}}
+    * How does BGP avoid the count-to-infinity problem? {{BGP is a path-vector protocol, not a metric-only distance-vector protocol. Each route carries its full AS path, an AS appends itself when exporting a route externally, and routers ignore routes that already contain their own AS, so loops are detected instead of metrics climbing forever.}}
+    * "Multi-exit discriminator" (MED): {{an attribute used to suggest which entrance into an AS is better for a prefix; lower MED is preferred}}.
+    * How ties are broken between multiple routes, in order: {{most specific prefix, local policy, shortest AS path, lower AS number, lower MED, then best route within the current AS}}.
 
 ## Exercises
-* Suppose that the Ethernet header and trailer together are 26 bytes, the IPv4 header is 20 bytes with no options, and the TCP header is 20 bytes plus 16 bytes of options. Suppose the local network supports Ethernet payloads of up to 65,535 bytes, while the remote network supports Ethernet payloads of up to 1,500 bytes, and fragmentation occurs when packets travel between the two networks. 
+* Suppose that the Ethernet header and trailer together are 26 bytes, the IPv4 header is 20 bytes with no options, and the TCP header is 20 bytes plus 16 bytes of options. Suppose the local network supports Ethernet payloads of up to 65,535 bytes, while the remote network supports Ethernet payloads of up to 1,500 bytes, and fragmentation occurs when packets travel between the two networks.
     * Determine the TCP segment size that results in the lowest overhead: {{The IP and TCP headers together occupy 56 bytes (20 + 36). Therefore, the maximum TCP data size that fits without fragmentation is `1500 - 20 - 36 = 1444 bytes`. Including the 20-byte IP header, 36-byte TCP header, and 26-byte Ethernet header/trailer, the total overhead is 82 bytes. The overhead percentage is `82 / (1444 + 82) ≈ 5.37%`}}.
     * Calculate the overhead for 64,000-byte TCP segments: {{The remote network supports Ethernet payloads of at most 1,500 bytes. Since each IP fragment needs a 20-byte IP header, it can carry at most `1500 - 20 = 1480 bytes` of the original IP packet’s contents. A 64,000-byte TCP segment, including its 36-byte TCP header, produces an IP packet of 64,036 bytes. Dividing 64,036 by 1,480 gives approximately 43.27, so we need 44 fragments. Each fragment adds 46 bytes of IP and Ethernet overhead (20 + 26). That's `44*46 = 2024` total bytes of IP and Ethernet overhead across 44 fragments. We then add the 36-byte TCP header, which appears only once, giving 2,060 bytes of total overhead. `2,060/64,000` gives an overhead-to-data ratio of approximately 3.22%.}}
     * Determine the TCP segment size that results in the highest overhead: {{1 byte}}
-* slide 33
-![alt text](image.png)
-* Explain why this situation might come to be.
-![alt text](image-8.png)
-* Explain why a situation like this doesn't make sense. (no one paying office to transit traffic)
-![alt text](image-12.png)
-* Explain why a situation like this doesn't make sense. (no one paying isp a)
+* Business relationships in the route exercises: webhost and office pay ISP B, office and school pay ISP D, and ISP D pays ISP C. Links with no payment shown are peer links.
+    * Route webhost -> ISP C -> ISP D -> office. Explain why this situation might come to be. {{Webhost peers with ISP C, ISP D is ISP C's customer, and office is ISP D's customer. A peer may send traffic toward the other peer's customers, and each later step goes down a paid provider-to-customer relationship, so nobody is providing unpaid transit.}}
+    * Route webhost -> ISP B -> office -> ISP D -> school. Explain why a situation like this doesn't make sense. {{Office is a customer of ISP B and ISP D, not a transit provider between them. Nobody is paying office to carry traffic from ISP B to ISP D and school.}}
+    * Route webhost -> ISP A -> ISP C -> ISP D -> office. Explain why a situation like this doesn't make sense. {{ISP A is only peering with webhost and ISP C, and nobody is paying ISP A. Peers exchange routes to their own customers, but they do not provide free transit between other peers.}}

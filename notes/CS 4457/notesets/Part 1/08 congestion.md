@@ -49,8 +49,7 @@ go to the bottom of exercises too!!
     * What's the expected loss rate, not accounting for resent packets due to network loss? {{60/110}}
     * Assuming packets are randomly spaced, drops hit packets at random, and the queue is large, how would the loss rate for the test flow compare to the loss rate from the other session? {{They should be about equal}} 
 * Suppose we have a 50-ms RTT, we're initially sending at 600 packets/second, but we find the optimal rate is 10000 packets/second. How long in seconds does it take to optimal window size? {{23.5 seconds}}
-![alt text](image-6.png)
-* Consider the network above. 
+* Consider a network where the slow link has 5 MByte/s capacity and the other links have 20 MByte/s capacity.
     * By min-max fairness, is this fair or unfair? solid = 10MByte, dotted = 2MByte/s, dashed = 3MByte/s {{unfair}}
     * By min-max fairness, is this fair or unfair? solid = 16MByte, dashed = 2MByte/s, dashed = 2MByte/s {{unfair}}
     * By min-max fairness, what are the optimal bandwidths? {{solid = 15MByte, dashed = 2.5MByte/s, dashed = 2.5MByte/s}}
